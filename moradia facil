@@ -1,0 +1,78 @@
+import sys
+
+# Evita erro de acentuação em terminais que não usam UTF-8
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+IMOVEIS = [
+    {"nome": "Kitnet Sol Nascente", "bairro": "Centro", "aluguel": 450.00},
+    {"nome": "Apartamento Lagoa Azul", "bairro": "Cohab", "aluguel": 600.00},
+    {"nome": "Casa Jardim das Palmeiras", "bairro": "Cidade Operaria", "aluguel": 750.00},
+    {"nome": "Apartamento Vista Mar", "bairro": "Calhau", "aluguel": 1200.00},
+    {"nome": "Quitinete Estudantil", "bairro": "Vinhais", "aluguel": 380.00},
+    {"nome": "Casa Bela Vista", "bairro": "Turu", "aluguel": 900.00},
+    {"nome": "Apartamento Recanto", "bairro": "Anil", "aluguel": 550.00},
+    {"nome": "Casa Familia Feliz", "bairro": "Sao Cristovao", "aluguel": 680.00},
+]
+
+
+def ler_numero(mensagem, maximo):
+    while True:
+        texto = input(mensagem).strip().replace("R$", "").replace("%", "").replace(" ", "")
+        if "," in texto:
+            texto = texto.replace(".", "").replace(",", ".")
+        try:
+            valor = float(texto)
+        except ValueError:
+            print("Valor invalido. Digite apenas numeros.")
+            continue
+        if valor <= 0 or valor > maximo:
+            print("O valor deve ser maior que 0 e no maximo", maximo)
+            continue
+        return valor
+
+
+def reais(valor):
+    texto = "{:,.2f}".format(valor)
+    texto = texto.replace(",", "X").replace(".", ",").replace("X", ".")
+    return "R$ " + texto
+
+
+def main():
+    print("=" * 50)
+    print("MORADIA FACIL")
+    print("=" * 50)
+
+    while True:
+        renda = ler_numero("Renda familiar mensal (R$): ", 1000000)
+        percentual = ler_numero("Percentual maximo para o aluguel (%): ", 100)
+
+        limite = renda * percentual / 100
+        print("\nLimite de aluguel:", reais(limite))
+        print("-" * 50)
+
+        encontrou = False
+        for imovel in sorted(IMOVEIS, key=lambda i: i["aluguel"]):
+            if imovel["aluguel"] <= limite:
+                encontrou = True
+                comprometido = imovel["aluguel"] / renda * 100
+                print("Nome:", imovel["nome"])
+                print("Bairro:", imovel["bairro"])
+                print("Aluguel:", reais(imovel["aluguel"]))
+                print("Renda comprometida: {:.1f}%".format(comprometido))
+                print()
+
+        if not encontrou:
+            print("Nenhum imovel da lista cabe nesse limite.\n")
+
+        print("Obs.: valores ficticios; condominio, contas e transporte nao entram no calculo.")
+        outra = input("\nFazer outra consulta? (s/n): ").strip().lower()
+        if outra != "s":
+            break
+
+    print("\nObrigado por usar o Moradia Facil!")
+
+
+main()
